@@ -49,13 +49,11 @@ std::vector<Patient*> PatientFileLoader::loadPatientFile(const std::string& file
                 continue;
             }
             string lastName = nameParts[0];
-            string firstName = nameParts[1];
-            std::tm birthday = {};
-
+            string firstName =nameParts[1];
+            std::tm birthday= {};
             std::stringstream birthdayStream(birthdayText);
             birthdayStream >>std::get_time(&birthday, "%d-%m-%Y");
             Patient* patient=new Patient(firstName,lastName, birthday);
-
             patient->addDiagnosis(diseaseText);
             if (patientParts.size() >= 5 && !patientParts[4].empty())
             {
@@ -84,6 +82,7 @@ std::vector<Patient*> PatientFileLoader::loadPatientFile(const std::string& file
             patients.push_back(patient);
             }
 
-            return patients;
         }
+                    return patients;
+
 }
