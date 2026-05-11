@@ -1,5 +1,6 @@
 #include "PatientManagementSystem.h"
 #include "patientFileLoaderAdapter.h"
+#include "CompositePatientLoader.h"
 #include <iostream>
 #include <map>
 #include <tuple>
@@ -19,8 +20,15 @@ PatientManagementSystem::PatientManagementSystem() :
 	_hospitalAlertSystem(std::make_unique<HospitalAlertSystemFacade>()),
 	_gpNotificationSystem(std::make_unique<GPNotificationSystemFacade>())
 {
+	auto loader =std::make_unique<CompositePatientLoader>();
+    loader->addLoader(std::make_unique<PatientDatabaseLoader>());
+    loader->addLoader(std::make_unique<PatientFileLoaderAdapter>());
+
+    _patientDatabaseLoader = std::move(loader);
 	_patientDatabaseLoader->initialiseConnection();
 }
+
+
 
 PatientManagementSystem::~PatientManagementSystem()
 {
