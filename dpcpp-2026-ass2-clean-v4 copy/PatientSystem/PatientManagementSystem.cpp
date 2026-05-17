@@ -1,6 +1,10 @@
 #include "PatientManagementSystem.h"
 #include "patientFileLoaderAdapter.h"
 #include "CompositePatientLoader.h"
+#include "AlertCalc.h"
+#include "CordycepsStrategy.h"
+#include "KepralsStrategy.h"
+#include "AndroedaStrategy.h"
 #include <iostream>
 #include <map>
 #include <tuple>
@@ -110,6 +114,24 @@ void PatientManagementSystem::addVitalsRecord()
 
 		Vitals* v = new Vitals(bodyTemperature, bloodPressure, heartRate, respitoryRate);
 		_patientLookup[pid]->addVitals(v);
+		AlertCalc* strategy = nullptr;
+
+		if (_patientLookup[pid]->primaryDiagnosis() == Diagnosis::CORDYCEPS_BRAIN_INFECTION){
+			strategy= new CordycepsStrategy();
+			}
+		else if (_patientLookup[pid]->primaryDiagnosis() == Diagnosis::KEPRALS_SYNDROME){
+			strategy=new KepralsStrategy();
+			}
+		else if (_patientLookup[pid]->primaryDiagnosis() == Diagnosis::ANDROMEDA_STRAIN){
+			strategy =new AndromedaStrategy();
+			}
+
+		if (strategy!= nullptr)
+		{
+			AlertLevel alertLevel = strategy->calculateAlertLevel(*_patientLookup[pid], *v);
+			_patientLookup[pid]->setAlertLevel(alertLevel);
+			delete strategy;
+		}
 	}
 	else {
 		cout << "Patient not found" << endl;
