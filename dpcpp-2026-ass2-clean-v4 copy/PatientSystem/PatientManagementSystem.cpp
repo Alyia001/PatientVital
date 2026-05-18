@@ -130,6 +130,10 @@ void PatientManagementSystem::addVitalsRecord()
 		{
 			AlertLevel alertLevel = strategy->calculateAlertLevel(*_patientLookup[pid], *v);
 			_patientLookup[pid]->setAlertLevel(alertLevel);
+			if (alertLevel == AlertLevel::Red){
+				_hospitalAlertSystem->sendAlertForPatient(_patientLookup[pid]);
+				_gpNotificationSystem->sendGPNotificationForPatient(_patientLookup[pid]);
+				}
 			delete strategy;
 		}
 	}
