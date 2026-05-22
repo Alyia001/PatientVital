@@ -16,6 +16,10 @@
 #include "GPNotificationSystemFacade.h"
 #include "HospitalAlertSystemFacade.h"
 
+
+#include "HospitalObserver.h"
+#include "GPObserver.h"
+
 using namespace std;
 
 
@@ -30,6 +34,9 @@ PatientManagementSystem::PatientManagementSystem() :
 
     _patientDatabaseLoader = std::move(loader);
 	_patientDatabaseLoader->initialiseConnection();
+
+	addAlertObserver(new HospitalObserver());
+	addAlertObserver(new GPObserver());
 }
 
 
@@ -42,6 +49,10 @@ PatientManagementSystem::~PatientManagementSystem()
 	for (Patient* p : _patients) {
 		delete p;
 	}
+
+	for (PatientAlertObserver* observer : _alertObservers)
+	{delete observer;}
+	_alertObservers.clear();
 }
 
 void PatientManagementSystem::init()
@@ -131,8 +142,7 @@ void PatientManagementSystem::addVitalsRecord()
 			AlertLevel alertLevel = strategy->calculateAlertLevel(*_patientLookup[pid], *v);
 			_patientLookup[pid]->setAlertLevel(alertLevel);
 			if (alertLevel == AlertLevel::Red){
-				_hospitalAlertSystem->sendAlertForPatient(_patientLookup[pid]);
-				_gpNotificationSystem->sendGPNotificationForPatient(_patientLookup[pid]);
+				notifyAlertObservers(_patientLookup[pid]);
 				}
 			delete strategy;
 		}
@@ -162,4 +172,16 @@ void PatientManagementSystem::printPatients() const
 	for (Patient* p : _patients) {
 		std::cout << *p << std::endl;
 	}
+}
+
+void PatientManagementSystem::addAlertObserver(PatientAlertObserver* observer){
+    _alertObservers.push_back(observer);
+	}
+
+void PatientManagementSystem::notifyAlertObservers(Patient* patient)
+{
+    for (PatientAlertObserver* observer: _alertObservers)
+    {
+        observer->update(patient);
+    }
 }

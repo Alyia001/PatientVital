@@ -84,6 +84,9 @@ void Patient::setAlertLevel(AlertLevel level)
 	if (_alertLevel > AlertLevel::Green) {
 		cout << "Patient: " << humanReadableID() << "has an alert level: ";
 		switch (_alertLevel) {
+		case AlertLevel::Green:
+			cout<<"Green";
+			break;
 		case AlertLevel::Yellow:
 			cout << "Yellow";
 			break;

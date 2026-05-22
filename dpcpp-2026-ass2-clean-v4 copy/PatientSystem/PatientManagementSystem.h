@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "patientObserver.h"
 
 // forward declare several classes
 class AbstractPatientDatabaseLoader;
@@ -31,6 +32,9 @@ public:
 	void printMainMenu() const;
 	void printPatients() const;
 
+	void addAlertObserver(PatientAlertObserver* observer);
+	void notifyAlertObservers(Patient* patient);
+
 protected:
 	std::vector<Patient*> _patients;
 	std::map<std::string, Patient*> _patientLookup;
@@ -39,6 +43,7 @@ protected:
 	std::unique_ptr<GPNotificationSystemFacade> _gpNotificationSystem;
 
 	std::unique_ptr<AbstractPatientDatabaseLoader> _patientDatabaseLoader;
+	std::vector<PatientAlertObserver*> _alertObservers;
 
 };
 
